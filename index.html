@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MuseAI NFT Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bg: '#0b0f19',
+            card: '#111827',
+            border: '#1f2937'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #0b0f19; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(12px); border: 1px solid #1f2937; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 glass border-b border-gray-800 px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-400 to-cyan-500 flex items-center justify-center font-bold text-gray-950">M</div>
+        <div>
+          <h1 class="text-sm font-bold leading-tight">MuseAI NFT Hub</h1>
+          <p class="text-[11px] text-gray-400">Mint & Alert Radar</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="xStatusBtn" onclick="toggleSocial('x')" class="text-[11px] px-2.5 py-1 rounded-full border border-gray-700 bg-gray-900 text-gray-300 hover:border-cyan-500 transition">
+          X: Off
+        </button>
+        <button id="discordStatusBtn" onclick="toggleSocial('discord')" class="text-[11px] px-2.5 py-1 rounded-full border border-gray-700 bg-gray-900 text-gray-300 hover:border-indigo-500 transition">
+          Discord: Off
+        </button>
+        <button id="walletBtn" onclic
