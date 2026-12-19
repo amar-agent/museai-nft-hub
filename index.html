@@ -6,44 +6,134 @@
   <title>MuseAI NFT Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            bg: '#0b0f19',
-            card: '#111827',
-            border: '#1f2937'
-          }
-        }
-      }
-    };
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { bg: '#0b0f19', card: '#111827', border: '#1f2937' } } } };
   </script>
   <style>
-    body { background-color: #0b0f19; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; }
-    .glass { background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(12px); border: 1px solid #1f2937; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body { background:#0b0f19; color:#f3f4f6; font-family:system-ui,-apple-system,sans-serif; }
+    .glass { background:rgba(17,24,39,.85); backdrop-filter:blur(12px); border:1px solid #1f2937; }
+    .no-scrollbar::-webkit-scrollbar { display:none; }
+    .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
   </style>
 </head>
 <body class="min-h-screen pb-24">
-
-  <!-- Top Header -->
   <header class="sticky top-0 z-30 glass border-b border-gray-800 px-4 py-3">
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-400 to-cyan-500 flex items-center justify-center font-bold text-gray-950">M</div>
-        <div>
-          <h1 class="text-sm font-bold leading-tight">MuseAI NFT Hub</h1>
-          <p class="text-[11px] text-gray-400">Mint & Alert Radar</p>
-        </div>
+        <div><h1 class="text-sm font-bold leading-tight">MuseAI NFT Hub</h1><p class="text-[11px] text-gray-400">Mint & Alert Radar</p></div>
       </div>
-
       <div class="flex items-center gap-2">
-        <button id="xStatusBtn" onclick="toggleSocial('x')" class="text-[11px] px-2.5 py-1 rounded-full border border-gray-700 bg-gray-900 text-gray-300 hover:border-cyan-500 transition">
-          X: Off
-        </button>
-        <button id="discordStatusBtn" onclick="toggleSocial('discord')" class="text-[11px] px-2.5 py-1 rounded-full border border-gray-700 bg-gray-900 text-gray-300 hover:border-indigo-500 transition">
-          Discord: Off
-        </button>
-        <button id="walletBtn" onclic
+        <button id="xStatusBtn" onclick="toggleSocial('x')" class="text-[11px] px-2.5 py-1 rounded-full border border-gray-700 bg-gray-900 text-gray-300">X: Off</button>
+        <button id="discordStatusBtn" onclick="toggleSocial('discord')" class="text-[11px] px-2.5 py-1 rounded-full border border-gray-700 bg-gray-900 text-gray-300">Discord: Off</button>
+        <button id="walletBtn" onclick="openWalletModal()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-500 text-gray-950">Connect</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-5">
+    <section id="tab-drops" class="space-y-4">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="setFilter('all')" class="filter-btn text-xs px-3 py-1.5 rounded-full bg-emerald-500 text-gray-950 font-medium" data-filter="all">All</button>
+        <button onclick="setFilter('Free')" class="filter-btn text-xs px-3 py-1.5 rounded-full bg-gray-800 text-gray-300 border border-gray-700" data-filter="Free">Free Mint</button>
+        <button onclick="setFilter('WL')" class="filter-btn text-xs px-3 py-1.5 rounded-full bg-gray-800 text-gray-300 border border-gray-700" data-filter="WL">WL / Task</button>
+        <button onclick="setFilter('Paid')" class="filter-btn text-xs px-3 py-1.5 rounded-full bg-gray-800 text-gray-300 border border-gray-700" data-filter="Paid">Public</button>
+      </div>
+      <div id="dropsContainer" class="grid gap-4 sm:grid-cols-2"></div>
+    </section>
+
+    <section id="tab-wallet" class="hidden space-y-5">
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-semibold text-white">EVM Balance Checker</h2>
+        <div class="flex gap-2">
+          <input id="balanceAddress" type="text" placeholder="0x... wallet address" class="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white" />
+          <button onclick="checkBalance()" class="px-4 py-2 rounded-lg bg-cyan-500 text-gray-950 text-xs font-semibold">Check</button>
+        </div>
+        <div id="balanceResult" class="text-xs bg-gray-900/80 border border-gray-800 rounded-lg p-3 text-gray-300 hidden"></div>
+      </div>
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between"><h2 class="text-sm font-semibold text-white">Watchlist</h2><span class="text-[11px] text-gray-400">Local</span></div>
+        <div id="watchlistContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="hidden space-y-4">
+      <div class="glass rounded-2xl p-4 space-y-4">
+        <h2 class="text-sm font-semibold text-white">Backend & Discord Webhook</h2>
+        <input id="backendUrl" type="url" placeholder="https://museai-agent.onrender.com" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white" />
+        <input id="webhookUrl" type="password" placeholder="https://discord.com/api/webhooks/..." class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white" />
+        <div class="flex gap-2">
+          <button onclick="saveSettings()" class="px-4 py-2 rounded-lg bg-emerald-500 text-gray-950 text-xs font-semibold">Save Settings</button>
+          <button onclick="testDiscordAlert()" class="px-4 py-2 rounded-lg bg-indigo-500 text-white text-xs font-semibold">Test Discord Alert</button>
+        </div>
+        <div id="settingsStatus" class="text-xs bg-gray-900 border border-gray-800 rounded-lg p-3 text-gray-300 hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <button onclick="toggleAssistant()" class="fixed bottom-20 right-4 z-40 w-12 h-12 rounded-full bg-gradient-to-tr from-violet-600 to-cyan-500 shadow-lg font-bold text-sm">AI</button>
+  <div id="aiDrawer" class="fixed bottom-36 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] glass rounded-2xl hidden flex-col overflow-hidden">
+    <div class="px-4 py-2.5 bg-gray-900 border-b border-gray-800 flex justify-between"><span class="text-xs font-semibold">MuseAI Assistant</span><button onclick="toggleAssistant()" class="text-xs">✕</button></div>
+    <div id="aiMessages" class="p-3 space-y-2 h-48 overflow-y-auto text-xs"><div class="bg-gray-800/80 rounded-lg p-2.5">Ask about <b>free mints</b> or <b>tasks</b>.</div></div>
+    <div class="p-2 border-t border-gray-800 flex gap-2"><input id="aiInput" type="text" onkeydown="if(event.key==='Enter') askAI()" class="flex-1 bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white" /><button onclick="askAI()" class="px-3 py-1.5 rounded-lg bg-violet-600 text-xs">Send</button></div>
+  </div>
+
+  <div id="guideModal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4"><div class="glass rounded-2xl max-w-md w-full p-5 space-y-3"><h3 id="modalTitle" class="text-base font-bold"></h3><p id="modalChain" class="text-xs text-gray-400"></p><div id="modalBody" class="text-xs space-y-1 text-gray-300"></div><button onclick="closeModal('guideModal')" class="w-full py-2 rounded-lg bg-gray-800 text-xs">Close</button></div></div>
+  <div id="walletModal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4"><div class="glass rounded-2xl max-w-sm w-full p-5 space-y-3"><h3 class="text-sm font-bold">Connect Wallet</h3><input id="connectAddrInput" type="text" placeholder="0x..." class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white" /><button onclick="confirmWallet()" class="w-full py-2 rounded-lg bg-emerald-500 text-gray-950 text-xs font-semibold">Save</button></div></div>
+
+  <nav class="fixed bottom-0 inset-x-0 z-30 glass border-t border-gray-800">
+    <div class="max-w-3xl mx-auto grid grid-cols-3">
+      <button onclick="switchTab('drops')" id="nav-drops" class="py-3 text-xs font-semibold text-emerald-400">Drops Feed</button>
+      <button onclick="switchTab('wallet')" id="nav-wallet" class="py-3 text-xs font-medium text-gray-400">Wallet & Alerts</button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="py-3 text-xs font-medium text-gray-400">Settings</button>
+    </div>
+  </nav>
+
+  <script>
+    const DROPS = [
+      { id:1, name:"Base Punks Genesis", chain:"Base", status:"Free", mintPrice:"Free (+ Gas)", floorPrice:"0.018 ETH", minted:4200, supply:5000, tasks:["Follow @BasePunks on X","Join Discord"] },
+      { id:2, name:"Aether Bots", chain:"Ethereum", status:"WL", mintPrice:"0.01 ETH", floorPrice:"0.045 ETH", minted:1850, supply:3333, tasks:["Submit wallet in Discord"] },
+      { id:3, name:"Arbi Dragons", chain:"Arbitrum", status:"Paid", mintPrice:"0.008 ETH", floorPrice:"0.015 ETH", minted:920, supply:2000, tasks:["Public mint"] }
+    ];
+    const DEFAULT_WATCHLIST = [
+      { name:"Base Punks Genesis", floor:"0.018 ETH", lastSale:"0.021 ETH", target:"" },
+      { name:"Aether Bots", floor:"0.045 ETH", lastSale:"0.042 ETH", target:"" }
+    ];
+    let currentFilter = 'all';
+    window.addEventListener('DOMContentLoaded', () => {
+      backendUrl.value = localStorage.getItem('muse_backend') || 'https://museai-agent.onrender.com';
+      webhookUrl.value = localStorage.getItem('muse_webhook') || '';
+      const addr = localStorage.getItem('muse_wallet');
+      if (addr) updateWalletUI(addr);
+      renderDrops(); renderWatchlist();
+    });
+    const switchTab = t => ['drops','wallet','settings'].forEach(x => {
+      document.getElementById('tab-'+x).classList.toggle('hidden', x!==t);
+      document.getElementById('nav-'+x).className = x===t ? 'py-3 text-xs font-semibold text-emerald-400' : 'py-3 text-xs font-medium text-gray-400';
+    });
+    const setFilter = f => { currentFilter = f; renderDrops(); };
+    function renderDrops() {
+      const items = currentFilter==='all' ? DROPS : DROPS.filter(d => d.status===currentFilter);
+      dropsContainer.innerHTML = items.map(d => {
+        const pct = Math.round(d.minted/d.supply*100);
+        return `<div class="glass rounded-2xl p-4 space-y-3"><div class="flex justify-between"><div><h3 class="text-sm font-bold">${d.name}</h3><span class="text-[11px] text-gray-400">${d.chain}</span></div><span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">${d.status}</span></div><div class="grid grid-cols-2 gap-2 text-xs bg-gray-900/70 rounded-xl p-2.5"><div><p class="text-[10px] text-gray-400">Mint</p><p class="font-semibold">${d.mintPrice}</p></div><div><p class="text-[10px] text-gray-400">Floor</p><p class="font-semibold text-emerald-400">${d.floorPrice}</p></div></div><div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-400" style="width:${pct}%"></div></div><div class="flex gap-2"><button onclick="openGuide(${d.id})" class="flex-1 py-1.5 rounded-lg bg-gray-800 text-xs">Guide</button><button onclick="sendDropAlert(${d.id})" class="flex-1 py-1.5 rounded-lg bg-indigo-500 text-xs">Alert</button></div></div>`;
+      }).join('');
+    }
+    function openGuide(id) { const d = DROPS.find(x=>x.id===id); modalTitle.textContent=d.name; modalChain.textContent=`${d.chain} • ${d.mintPrice}`; modalBody.innerHTML=d.tasks.map(t=>`<div>• ${t}</div>`).join(''); guideModal.classList.remove('hidden'); guideModal.classList.add('flex'); }
+    const closeModal = id => { const m=document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); };
+    const openWalletModal = () => { walletModal.classList.remove('hidden'); walletModal.classList.add('flex'); };
+    function confirmWallet() { const a=connectAddrInput.value.trim(); if(!a.startsWith('0x')) return alert('Invalid address'); localStorage.setItem('muse_wallet',a); updateWalletUI(a); closeModal('walletModal'); }
+    const updateWalletUI = a => { walletBtn.textContent=a.slice(0,6)+'...'+a.slice(-4); balanceAddress.value=a; };
+    function toggleSocial(p) { const b=document.getElementById(p+'StatusBtn'); const on=b.dataset.on==='true'; b.dataset.on=(!on).toString(); b.textContent=p==='x'?(on?'X: Off':'X: Linked'):(on?'Discord: Off':'Discord: Linked'); }
+    function renderWatchlist() { const s=JSON.parse(localStorage.getItem('muse_watchlist')||'null')||DEFAULT_WATCHLIST; watchlistContainer.innerHTML=s.map((w,i)=>`<div class="bg-gray-900/70 rounded-xl p-3 space-y-2"><div class="flex justify-between text-xs"><b>${w.name}</b><span class="text-emerald-400">${w.floor}</span></div><input value="${w.target}" onchange="saveTarget(${i},this.value)" placeholder="Target sell" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-2 py-1 text-xs" /></div>`).join(''); }
+    function saveTarget(i,v){ const s=JSON.parse(localStorage.getItem('muse_watchlist')||'null')||DEFAULT_WATCHLIST; s[i].target=v; localStorage.setItem('muse_watchlist',JSON.stringify(s)); }
+    function saveSettings(){ localStorage.setItem('muse_backend',backendUrl.value.trim().replace(/\/$/,'')); localStorage.setItem('muse_webhook',webhookUrl.value.trim()); showStatus('settingsStatus','Saved.'); }
+    const showStatus = (id,m) => { const e=document.getElementById(id); e.classList.remove('hidden'); e.textContent=m; };
+    async function checkBalance(){ const a=balanceAddress.value.trim(), b=(localStorage.getItem('muse_backend')||backendUrl.value).replace(/\/$/,''); if(!a) return; showStatus('balanceResult','Checking...'); try{ const r=await fetch(`${b}/web3/balance/${a}`); showStatus('balanceResult',JSON.stringify(await r.json(),null,2)); }catch(e){ showStatus('balanceResult',e.message); } }
+    async function sendDiscordPayload(message){ const b=(localStorage.getItem('muse_backend')||backendUrl.value).replace(/\/$/,''), webhook_url=localStorage.getItem('muse_webhook')||webhookUrl.value.trim(); if(!webhook_url){ switchTab('settings'); return showStatus('settingsStatus','Add webhook first.'); } const r=await fetch(`${b}/discord/notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({webhook_url,message})}); return r.json(); }
+    async function sendDropAlert(id){ const d=DROPS.find(x=>x.id===id); try{ alert(JSON.stringify(await sendDiscordPayload(`🚨 ${d.name} (${d.chain}) - ${d.mintPrice}`))); }catch(e){ alert(e.message); } }
+    async function testDiscordAlert(){ try{ showStatus('settingsStatus',JSON.stringify(await sendDiscordPayload('MuseAI NFT Hub test alert!'))); }catch(e){ showStatus('settingsStatus',e.message); } }
+    const toggleAssistant = () => { aiDrawer.classList.toggle('hidden'); aiDrawer.classList.toggle('flex'); };
+    function askAI(){ const q=aiInput.value.trim(); if(!q) return; aiInput.value=''; aiMessages.innerHTML+=`<div class="bg-violet-600/30 rounded-lg p-2 ml-6">${q}</div>`; const r=q.toLowerCase().includes('free')?'Base Punks Genesis (Free, Base)':'Check Drops Feed or Settings.'; aiMessages.innerHTML+=`<div class="bg-gray-800 rounded-lg p-2 mr-4">${r}</div>`; }
+  </script>
+</body>
+</html>
